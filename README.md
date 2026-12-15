@@ -26,6 +26,8 @@ So you can always check it yourself.
 - Every piece gets saved in Postgres along with an embedding, so it can be searched by meaning and by keywords.
 - For notes, Gemini first groups the pieces into topics, then writes notes for each topic and says which
   pieces every point came from. Anything that doesn't point to a real piece gets thrown away.
+- When you click a source tag, the backend draws a box around that piece on the PDF page (with PyMuPDF)
+  and sends the page back as an image. For videos it just opens the video at the right second.
 
 The job queue is just a table in Postgres. Workers grab jobs with `FOR UPDATE SKIP LOCKED`, so two workers
 never get the same job. Jobs send a heartbeat while running, so if a server dies in the middle, another worker
@@ -37,14 +39,14 @@ limit to reset and carry on by themselves.
 
 ## Built with
 
-- Next.js, TypeScript, Tailwind
 - Python, FastAPI
+- Streamlit for the frontend
 - Supabase (Postgres + pgvector, login, file storage)
 - Google Gemini
 
 ## Running it yourself
 
-You need Python 3.12+, [uv](https://docs.astral.sh/uv/), Node 20+, a Supabase account and a Gemini API key.
+You need Python 3.12+, [uv](https://docs.astral.sh/uv/), a Supabase account and a Gemini API key.
 All of these are free.
 
 **1. Supabase setup**
@@ -78,19 +80,21 @@ uv run uvicorn app.main:app --port 8000
 
 **4. Frontend**
 
-```bash
-cd web
-cp .env.example .env.local
-```
-
-Put your Supabase URL and publishable key in `web/.env.local`, then:
+Open a second terminal and keep the backend running in the first one.
 
 ```bash
-npm install
-npm run dev
+cd ui
+cp .env.example .env
 ```
 
-Now open http://localhost:3000, make an account and add your first course.
+Put your Supabase URL and publishable key in `ui/.env`, then:
+
+```bash
+uv sync
+uv run streamlit run app.py
+```
+
+Now open http://localhost:8501, make an account and add your first course.
 
 **Tests**
 
@@ -116,9 +120,11 @@ api/              backend
   app/search.py   search by meaning + keywords
   app/quiz.py     quizzes
   app/viva.py     the viva
-web/              frontend
-  src/app/        pages
-  src/components/ tabs, PDF viewer, source tags
+ui/               frontend (Streamlit)
+  app.py          login, course list and the section switcher
+  api.py          talks to the backend and to Supabase login
+  citations.py    source tags and the PDF page / video viewer
+  views/          one file per section: sources, notes, ask, flashcards, papers, quiz, viva
 ```
 
 ## Things I want to add

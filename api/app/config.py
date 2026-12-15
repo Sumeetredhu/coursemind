@@ -17,7 +17,6 @@ class Settings(BaseSettings):
     embed_rpm: int = 50
 
     workers: int = 2
-    web_origin: str = "http://localhost:3000"
     bucket: str = "sources"
     max_upload_mb: int = 40
 

@@ -2,7 +2,6 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import jobs, llm
@@ -42,13 +41,6 @@ async def catch_errors(request: Request, call_next):
         log.exception("%s %s failed", request.method, request.url.path)
         return JSONResponse({"detail": llm.friendly_error(e)}, status_code=500)
 
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[o.strip() for o in settings.web_origin.split(",")],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 for module in (courses, sources, study, practice):
     app.include_router(module.router, prefix="/api")
