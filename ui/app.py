@@ -7,7 +7,7 @@ something. Anything that must survive between those runs lives in st.session_sta
 import streamlit as st
 
 import api
-from views import ask, flashcards, notes, sources
+from views import ask, flashcards, notes, papers, quiz, sources, viva
 
 st.set_page_config(page_title="CourseMind", page_icon="📚", layout="wide")
 
@@ -16,6 +16,9 @@ SECTIONS = {
     "Notes": notes.show,
     "Ask": ask.show,
     "Flashcards": flashcards.show,
+    "Past papers": papers.show,
+    "Quiz": quiz.show,
+    "Viva": viva.show,
 }
 
 
