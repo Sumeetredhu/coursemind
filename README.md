@@ -43,6 +43,7 @@ limit to reset and carry on by themselves.
 - Streamlit for the frontend
 - Supabase (Postgres + pgvector, login, file storage)
 - Google Gemini
+- Docker, hosted on Render
 
 ## Running it yourself
 
@@ -95,6 +96,26 @@ uv run streamlit run app.py
 ```
 
 Now open http://localhost:8501, make an account and add your first course.
+
+**Putting the backend online (optional)**
+
+So you don't have to keep the backend running on your laptop, it can run for free on [Render](https://render.com).
+The repo already has a `Dockerfile` (in `api/`) and a `render.yaml` that tell Render how to run it.
+
+- Sign in to Render with your GitHub account
+- **New > Blueprint**, pick this repo, and Render reads `render.yaml`
+- It asks for `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `GEMINI_API_KEY`.
+  Paste the same values as in `api/.env`
+- Wait for the first deploy to finish, then copy the service URL (like `https://coursemind-api.onrender.com`)
+- Put that URL as `API_URL` in `ui/.env`
+
+Every push to GitHub deploys the new version by itself. The free plan sleeps after 15 minutes with no visits,
+so the first click after a break takes about a minute. Jobs that were halfway done carry on when it wakes up,
+because they are saved in the job queue.
+
+Once it's online anyone could make an account and use up your Gemini requests. If you don't want that,
+make your own account first, then in Supabase go to Authentication > Sign In / Providers and turn off
+**Allow new users to sign up**.
 
 **Tests**
 
