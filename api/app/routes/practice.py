@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from .. import cites, papers, quiz, viva
@@ -8,6 +8,8 @@ from ..auth import course_for, user_id
 from ..db import one_row
 
 router = APIRouter()
+
+MAX_AUDIO = 15 * 1024 * 1024
 
 
 class NewQuiz(BaseModel):
@@ -59,6 +61,17 @@ def new_viva(course_id: UUID, body: NewViva, uid: str = Depends(user_id)):
 @router.post("/viva/{session_id}/answer")
 def answer_viva(session_id: UUID, body: VivaAnswer, uid: str = Depends(user_id)):
     return viva.reply(session_for(session_id, uid), body.answer)
+
+
+@router.post("/viva/{session_id}/voice")
+def viva_voice(session_id: UUID, file: UploadFile, uid: str = Depends(user_id)):
+    session_for(session_id, uid)
+    audio = file.file.read(MAX_AUDIO + 1)
+    if len(audio) > MAX_AUDIO:
+        raise HTTPException(413, "Keep spoken answers under about 3 minutes")
+    if not audio:
+        raise HTTPException(400, "The recording is empty")
+    return {"text": viva.hear(audio, file.content_type or "audio/wav")}
 
 
 @router.get("/viva/{session_id}")

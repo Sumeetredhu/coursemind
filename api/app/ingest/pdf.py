@@ -27,6 +27,18 @@ def page_count(data):
         return doc.page_count
 
 
+def page_image(data, number, box=None, dpi=110):
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        if not 1 <= number <= doc.page_count:
+            raise ValueError(f"This PDF has no page {number}")
+        page = doc[number - 1]
+        if box:
+            size = page.rect
+            area = pymupdf.Rect(box[0] * size.width, box[1] * size.height, box[2] * size.width, box[3] * size.height)
+            page.draw_rect(area, color=(0.96, 0.62, 0.04), fill=(0.99, 0.83, 0.30), fill_opacity=0.3, width=1.5)
+        return page.get_pixmap(dpi=dpi).tobytes("png")
+
+
 def merge(blocks, page, width, height):
     pieces, group, words = [], [], 0
     for block in blocks:

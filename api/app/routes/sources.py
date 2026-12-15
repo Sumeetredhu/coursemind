@@ -9,7 +9,7 @@ from .. import jobs, storage
 from ..auth import course_for, user_id
 from ..config import settings
 from ..db import one_row, pool, run
-from ..ingest import youtube
+from ..ingest import pdf, youtube
 
 router = APIRouter()
 
@@ -95,6 +95,24 @@ def source_file(source_id: UUID, uid: str = Depends(user_id)):
         media_type="application/pdf",
         headers={"Cache-Control": "private, max-age=3600"},
     )
+
+
+@router.get("/sources/{source_id}/page/{number}")
+def source_page(source_id: UUID, number: int, box: str = "", uid: str = Depends(user_id)):
+    source = source_for(source_id, uid)
+    if not source["file_path"]:
+        raise HTTPException(404, "This source has no file")
+    try:
+        area = [float(v) for v in box.split(",")] if box else None
+    except ValueError:
+        raise HTTPException(400, "box must be four numbers like 0.1,0.2,0.8,0.4")
+    if area and len(area) != 4:
+        raise HTTPException(400, "box must be four numbers like 0.1,0.2,0.8,0.4")
+    try:
+        png = pdf.page_image(storage.download(source["file_path"]), number, area)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+    return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
 
 
 @router.post("/sources/{source_id}/retry")

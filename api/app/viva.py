@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from google.genai import types
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
@@ -45,6 +46,14 @@ Here is a full viva:
 Write a short report for the student. `summary` is 2 or 3 sentences on how it went, speaking to them directly.
 `strengths` are things they clearly understand. `revise` are specific things to go back over,
 each with the numbers of the material pieces that cover it."""
+
+
+HEAR = """This is a student's spoken answer in an oral exam. Write down exactly what they said,
+in the language they said it. Write maths as LaTeX between $ signs. If nothing can be heard, return empty text."""
+
+
+class Heard(BaseModel):
+    text: str
 
 
 class Turn(BaseModel):
@@ -128,6 +137,11 @@ def reply(session, answer):
     )
     session = {**session, "turns": turns, "report": report}
     return view(session, chunks)
+
+
+def hear(audio, mime_type):
+    clip = types.Part.from_bytes(data=audio, mime_type=mime_type)
+    return llm.ask(HEAR, Heard, files=[clip], quick=True).text.strip()
 
 
 def transcript(turns):
