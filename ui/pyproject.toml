@@ -1,0 +1,13 @@
+[project]
+name = "coursemind-ui"
+version = "0.1.0"
+description = "Streamlit frontend for CourseMind"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.68.0",
+]
+
+[tool.uv]
+package = false
